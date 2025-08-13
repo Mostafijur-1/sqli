@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SQL Injection Detection - Query Tester</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+        .navigation {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .nav-link {
+            background-color: #6c757d;
+            color: white;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 5px;
+            margin: 0 10px;
+            display: inline-block;
+        }
+        .nav-link:hover {
+            background-color: #545b62;
+        }
+        .description {
+            background-color: #e8f4fd;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 30px;
+            border-left: 4px solid #007bff;
+        }
+        .description h3 {
+            margin-top: 0;
+            color: #007bff;
+        }
+        .query-form {
+            margin-bottom: 30px;
+        }
+        .query-form label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: #333;
+        }
+        .query-form textarea {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 14px;
+            resize: vertical;
+            box-sizing: border-box;
+        }
+        .query-form button {
+            background-color: #007bff;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 15px;
+        }
+        .query-form button:hover:not(:disabled) {
+            background-color: #0056b3;
+        }
+        .query-form button:disabled {
+            background-color: #6c757d;
+            cursor: not-allowed;
+        }
+        .loading {
+            display: none;
+            color: #007bff;
+            font-style: italic;
+            margin-top: 10px;
+        }
+        .result-container {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 5px;
+            display: none;
+        }
+        .result-container.safe {
+            background-color: #d4edda;
+            border-left: 5px solid #28a745;
+            color: #155724;
+        }
+        .result-container.sql_injection {
+            background-color: #f8d7da;
+            border-left: 5px solid #dc3545;
+            color: #721c24;
+        }
+        .result-container.error {
+            background-color: #fff3cd;
+            border-left: 5px solid #ffc107;
+            color: #856404;
+        }
+        .result-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .result-message {
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+        .query-display {
+            background-color: rgba(0,0,0,0.1);
+            padding: 15px;
+            border-radius: 3px;
+            font-family: monospace;
+            word-break: break-all;
+            margin-top: 15px;
+        }
+        .query-display h4 {
+            margin-top: 0;
+            margin-bottom: 10px;
+        }
+        .examples {
+            background-color: #fff3cd;
+            padding: 20px;
+            border-radius: 5px;
+            margin-top: 30px;
+            border-left: 4px solid #ffc107;
+        }
+        .examples h3 {
+            margin-top: 0;
+            color: #856404;
+        }
+        .example-query {
+            background-color: #fff;
+            padding: 10px;
+            border-radius: 3px;
+            margin: 10px 0;
+            font-family: monospace;
+            cursor: pointer;
+            border: 1px solid #dee2e6;
+        }
+        .example-query:hover {
+            background-color: #f8f9fa;
+        }
+        .example-category {
+            font-weight: bold;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>SQL Injection Detection - Query Tester</h1>
+        
+        <div class="navigation">
+            <a href="/" class="nav-link">🏠 Login System</a>
+            <a href="/query-test" class="nav-link">🔍 Query Tester</a>
+        </div>
+
+        <div class="description">
+            <h3>📝 Direct Query Testing</h3>
+            <p>This tool allows you to test SQL queries directly with the machine learning model to detect SQL injection attacks. Enter any SQL query below and the model will analyze it for potential security threats.</p>
+        </div>
+
+        <div class="query-form">
+            <label for="query">Enter SQL Query:</label>
+            <textarea id="query" name="query" rows="4" placeholder="Enter your SQL query here..."></textarea>
+            <button type="button" id="testBtn" onclick="testQuery()">Test Query</button>
+            <div class="loading" id="loading">Analyzing query...</div>
+        </div>
+
+        <div class="result-container" id="resultContainer">
+            <div class="result-title" id="resultTitle"></div>
+            <div class="result-message" id="resultMessage"></div>
+            <div class="query-display" id="queryDisplay" style="display: none;">
+                <h4>Tested Query:</h4>
+                <div id="queryText"></div>
+            </div>
+        </div>
+
+        <div class="examples">
+            <h3>🔍 Example Queries to Test</h3>
+            
+            <div class="example-category">Safe Queries:</div>
+            <div class="example-query" onclick="setQuery(this.textContent)">SELECT * FROM users WHERE username='admin' AND password='password123'</div>
+            <div class="example-query" onclick="setQuery(this.textContent)">SELECT name, email FROM customers WHERE id = 1</div>
+            <div class="example-query" onclick="setQuery(this.textContent)">UPDATE products SET price = 99.99 WHERE id = 5</div>
+            
+            <div class="example-category">SQL Injection Attacks:</div>
+            <div class="example-query" onclick="setQuery(this.textContent)">SELECT * FROM users WHERE username='admin' OR '1'='1' AND password='anything'</div>
+            <div class="example-query" onclick="setQuery(this.textContent)">SELECT * FROM users WHERE username='' OR 1=1 --' AND password='anything'</div>
+            <div class="example-query" onclick="setQuery(this.textContent)">SELECT * FROM users WHERE username='admin' --' AND password='anything'</div>
+            <div class="example-query" onclick="setQuery(this.textContent)">SELECT * FROM users WHERE username='' UNION SELECT 1,2,3 --' AND password='anything'</div>
+            <div class="example-query" onclick="setQuery(this.textContent)">'; DROP TABLE users; --</div>
+            <div class="example-query" onclick="setQuery(this.textContent)">SELECT * FROM users WHERE id='1' OR SLEEP(5)--</div>
+            <div class="example-query" onclick="setQuery(this.textContent)">SELECT * FROM users WHERE username='admin' AND password='' OR 'x'='x'</div>
+        </div>
+    </div>
+
+    <script>
+        function setQuery(query) {
+            document.getElementById('query').value = query;
+        }
+
+        function testQuery() {
+            const query = document.getElementById('query').value.trim();
+            const testBtn = document.getElementById('testBtn');
+            const loading = document.getElementById('loading');
+            const resultContainer = document.getElementById('resultContainer');
+            
+            if (!query) {
+                alert('Please enter a SQL query to test.');
+                return;
+            }
+            
+            // Show loading state
+            testBtn.disabled = true;
+            loading.style.display = 'block';
+            resultContainer.style.display = 'none';
+            
+            // Prepare form data
+            const formData = new FormData();
+            formData.append('query', query);
+            
+            // Send AJAX request
+            fetch('/test-query', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                // Hide loading state
+                testBtn.disabled = false;
+                loading.style.display = 'none';
+                
+                // Show result
+                displayResult(data);
+            })
+            .catch(error => {
+                // Hide loading state
+                testBtn.disabled = false;
+                loading.style.display = 'none';
+                
+                // Show error
+                displayResult({
+                    status: 'error',
+                    title: 'Error',
+                    message: 'An error occurred while testing the query.',
+                    query: query
+                });
+                console.error('Error:', error);
+            });
+        }
+        
+        function displayResult(data) {
+            const resultContainer = document.getElementById('resultContainer');
+            const resultTitle = document.getElementById('resultTitle');
+            const resultMessage = document.getElementById('resultMessage');
+            const queryDisplay = document.getElementById('queryDisplay');
+            const queryText = document.getElementById('queryText');
+            
+            // Clear previous classes
+            resultContainer.className = 'result-container';
+            
+            // Add status class
+            resultContainer.classList.add(data.status);
+            
+            // Set content
+            resultTitle.textContent = data.title;
+            resultMessage.textContent = data.message;
+            
+            if (data.query) {
+                queryText.textContent = data.query;
+                queryDisplay.style.display = 'block';
+            } else {
+                queryDisplay.style.display = 'none';
+            }
+            
+            // Show result container
+            resultContainer.style.display = 'block';
+            
+            // Scroll to result
+            resultContainer.scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // Allow Enter key to submit (Ctrl+Enter for newline in textarea)
+        document.getElementById('query').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.ctrlKey) {
+                e.preventDefault();
+                testQuery();
+            }
+        });
+    </script>
+</body>
+</html>
